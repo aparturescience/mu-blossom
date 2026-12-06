@@ -50,7 +50,12 @@
 #include <Protocol/VariableWrite.h>
 #include <Protocol/WatchdogTimer.h>
 #include <Protocol/LoadedImage.h>
+#include <Pi/PiFirmwareFile.h>
+#include <Pi/PiFirmwareVolume.h>
+#include <Protocol/FirmwareVolume2.h>
+#include <Protocol/SimpleFileSystem.h>
 #include <Protocol/SimpleTextIn.h>
+#include <Guid/FileInfo.h>
 #include <Protocol/SimpleTextOut.h>
 
 //
@@ -114,6 +119,7 @@ STATIC CONST CHAR16  *mItems[] = {
   L"Keys / GPIO",
   L"Self Test",
   L"Interrupts",
+  L"XNU boot",
   L"Handoff test",
   L"Reboot",
   L"Exit to shell"
@@ -1897,6 +1903,69 @@ DrawMain (
   Print (L"  Volume +/-  move     Power tap  next     Hold power  select\r\n");
 }
 
+//
+// Launch the standalone XnuBoot UEFI application that lives in this same
+// firmware volume. This keeps a single copy of the XNU parser (in XnuBoot.c)
+// and makes it reachable with the volume buttons + power button, since no
+// keyboard is available on this device.
+//
+STATIC EFI_GUID  mXnuBootFileGuid = { 0x7a1b2c3d, 0x4e5f, 0x6071, { 0x82, 0x93, 0xa4, 0xb5, 0xc6, 0xd7, 0xe8, 0xf9 } };
+
+STATIC VOID
+LaunchXnuBoot (VOID)
+{
+  EFI_STATUS                       Status;
+  EFI_HANDLE                       *Handles;
+  UINTN                            Count, I;
+  EFI_FIRMWARE_VOLUME2_PROTOCOL     *Fv;
+  VOID                             *Buffer;
+  UINTN                            Size;
+  EFI_FV_FILETYPE                  Type;
+  EFI_FV_FILE_ATTRIBUTES           Attr;
+  UINT32                           Auth;
+  EFI_HANDLE                       ImageHandle;
+  UINTN                            ExitDataSize;
+  CHAR16                           *ExitData;
+
+  Buffer = NULL;
+  Size   = 0;
+  Status = gBS->LocateHandleBuffer (ByProtocol, &gEfiFirmwareVolume2ProtocolGuid, NULL, &Count, &Handles);
+  if (EFI_ERROR (Status)) {
+    Print (L"  no firmware volume protocol: %r\r\n", Status);
+    return;
+  }
+
+  for (I = 0; I < Count; I++) {
+    Status = gBS->HandleProtocol (Handles[I], &gEfiFirmwareVolume2ProtocolGuid, (VOID **)&Fv);
+    if (EFI_ERROR (Status)) continue;
+    Buffer = NULL; Size = 0;
+    Status = Fv->ReadFile (Fv, &mXnuBootFileGuid, &Buffer, &Size, &Type, &Attr, &Auth);
+    if (!EFI_ERROR (Status) && Buffer != NULL && Size != 0) break;
+    if (Buffer != NULL) FreePool (Buffer);
+    Buffer = NULL; Size = 0;
+  }
+  FreePool (Handles);
+
+  if (Buffer == NULL || Size == 0) {
+    Print (L"  XnuBoot.efi not found in any firmware volume.\r\n");
+    return;
+  }
+
+  Print (L"  Loading XnuBoot.efi (%lu bytes)...\r\n", (UINT64)Size);
+  Status = gBS->LoadImage (FALSE, gImageHandle, NULL, Buffer, Size, &ImageHandle);
+  FreePool (Buffer);
+  if (EFI_ERROR (Status)) {
+    Print (L"  LoadImage failed: %r\r\n", Status);
+    return;
+  }
+
+  Status = gBS->StartImage (ImageHandle, &ExitDataSize, &ExitData);
+  if (EFI_ERROR (Status)) {
+    Print (L"  StartImage failed: %r\r\n", Status);
+  }
+  if (ExitData != NULL) FreePool (ExitData);
+}
+
 EFI_STATUS
 EFIAPI
 UefiMain (
@@ -1977,6 +2046,16 @@ UefiMain (
     if (mSelection == ITEM_COUNT - 2) {
       Print (L"\r\n  Rebooting...\r\n");
       gRT->ResetSystem (EfiResetCold, EFI_SUCCESS, 0, NULL);
+      continue;
+    }
+
+    if (mSelection == 5) {
+      //
+      // XNU parser test: runs the standalone XnuBoot application from this
+      // firmware volume. No keyboard needed - volume buttons navigate,
+      // power selects, and XnuBoot returns to this menu when done.
+      //
+      LaunchXnuBoot ();
       continue;
     }
 

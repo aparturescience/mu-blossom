@@ -36,6 +36,7 @@
 
 [Protocols]
   gEfiBlockIoProtocolGuid
+  gEfiFirmwareVolume2ProtocolGuid
   gEfiGraphicsOutputProtocolGuid
   gEfiLoadedImageProtocolGuid
   gEfiSimpleTextInProtocolGuid
