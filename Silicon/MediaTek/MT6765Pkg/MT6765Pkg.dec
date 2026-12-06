@@ -1,0 +1,30 @@
+#
+# Project Mu silicon package for the MediaTek MT6765 (Helio G25/G35 class SoC).
+#
+# This package holds everything that is a property of the SoC rather than of a
+# particular handset: the MP core table, the UART, the base memory map helpers
+# and the DDR pool the PrePi hands to DXE.
+#
+# SPDX-License-Identifier: BSD-2-Clause-Patent
+#
+
+[Defines]
+  DEC_SPECIFICATION              = 0x0001001a
+  PACKAGE_NAME                   = MT6765Pkg
+  PACKAGE_GUID                   = 7eb1de03-3910-4d1d-84ce-c17b53636b9a
+  PACKAGE_VERSION                = 0.2
+
+[Includes.common]
+  Include                        # Root include for the package
+
+[Guids.common]
+  gMT6765PkgTokenSpaceGuid        = { 0x99a14446, 0xaad7, 0xe460, {0xb4, 0xe5, 0x1f, 0x79, 0xaa, 0xa4, 0x93, 0xfd } }
+
+[Protocols]
+  gEFIDroidKeypadDeviceProtocolGuid = { 0xb27625b5, 0x0b6c, 0x4614, { 0xaa, 0x3c, 0x33, 0x13, 0xb5, 0x1d, 0x36, 0x46 } }
+
+[PcdsFixedAtBuild.common]
+  # Pool that PrePi carves out of DDR for the PEI/DXE heap. The value is a SoC
+  # default; the platform DSC sets the address/size that matches its DDR layout.
+  gMT6765PkgTokenSpaceGuid.PcdUefiMemPoolBase|0|UINT64|0x00000a106
+  gMT6765PkgTokenSpaceGuid.PcdUefiMemPoolSize|0|UINT32|0x00000a107

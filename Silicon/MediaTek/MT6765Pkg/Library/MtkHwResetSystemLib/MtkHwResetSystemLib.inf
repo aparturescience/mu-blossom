@@ -1,0 +1,26 @@
+## @file
+# PSCI reset library for MT6765 (HwResetSystemLib class).
+#
+# SPDX-License-Identifier: BSD-2-Clause-Patent
+##
+
+[Defines]
+  INF_VERSION                    = 0x0001001a
+  BASE_NAME                      = MtkHwResetSystemLib
+  FILE_GUID                      = 0d5b7e21-4c8a-4f39-9c47-2b1a6e0f8d31
+  MODULE_TYPE                    = BASE
+  VERSION_STRING                 = 1.0
+  LIBRARY_CLASS                  = HwResetSystemLib
+
+[Sources.common]
+  MtkHwResetSystemLib.c
+
+[Packages]
+  MdePkg/MdePkg.dec
+  MdeModulePkg/MdeModulePkg.dec
+
+[LibraryClasses]
+  ArmSmcLib
+  BaseLib
+  BaseMemoryLib
+  DebugLib

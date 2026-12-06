@@ -1,0 +1,39 @@
+#
+# MTK MSDC0 (eMMC) host controller driver.
+#
+# Produces gEmbeddedMmcHostProtocolGuid for the MMC0 controller at 0x11230000,
+# which EmbeddedPkg/Universal/MmcDxe turns into BlockIo/SimpleFileSystem.
+# Ported from ajejdsn/edk2-blossom MT6765Pkg/Drivers/Msdc0ProbeDxe.
+#
+# SPDX-License-Identifier: BSD-2-Clause-Patent
+#
+
+[Defines]
+  INF_VERSION                    = 0x0001001a
+  BASE_NAME                      = Msdc0ProbeDxe
+  FILE_GUID                      = 3f8baf09-34cf-4d1b-9a6e-0a9d3e6c0f01
+  MODULE_TYPE                    = DXE_DRIVER
+  VERSION_STRING                 = 1.0
+  ENTRY_POINT                    = Msdc0EntryPoint
+
+[Sources.common]
+  Msdc0ProbeDxe.c
+
+[Packages]
+  EmbeddedPkg/EmbeddedPkg.dec
+  MdePkg/MdePkg.dec
+
+[LibraryClasses]
+  BaseMemoryLib
+  CacheMaintenanceLib
+  DebugLib
+  IoLib
+  TimerLib
+  UefiBootServicesTableLib
+  UefiDriverEntryPoint
+
+[Protocols]
+  gEmbeddedMmcHostProtocolGuid
+
+[Depex]
+  TRUE

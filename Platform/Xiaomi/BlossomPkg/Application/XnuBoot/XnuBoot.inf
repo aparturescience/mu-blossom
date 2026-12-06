@@ -1,0 +1,38 @@
+## @file
+#  XNU boot loader skeleton: Mach-O / IMG4 parsing only, no execution.
+#
+#  SPDX-License-Identifier: BSD-2-Clause-Patent
+##
+
+[Defines]
+  INF_VERSION                    = 0x0001001a
+  BASE_NAME                      = XnuBoot
+  FILE_GUID                      = 7a1b2c3d-4e5f-6071-8293-a4b5c6d7e8f9
+  MODULE_TYPE                    = UEFI_APPLICATION
+  VERSION_STRING                 = 0.1
+  ENTRY_POINT                    = UefiMain
+
+[Sources]
+  XnuBoot.c
+
+[Packages]
+  MdePkg/MdePkg.dec
+  Platform/Xiaomi/BlossomPkg/BlossomPkg.dec
+
+[LibraryClasses]
+  UefiApplicationEntryPoint
+  UefiBootServicesTableLib
+  UefiLib
+  PrintLib
+  BaseLib
+  BaseMemoryLib
+  MemoryAllocationLib
+  FileHandleLib
+
+[Protocols]
+  gEfiSimpleFileSystemProtocolGuid
+  gEfiLoadedImageProtocolGuid
+  gEfiSimpleTextOutProtocolGuid
+
+[Guids]
+  gEfiFileInfoGuid

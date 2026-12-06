@@ -1,0 +1,10 @@
+workspace/
+boot-uefi.img
+*.gz
+*.log
+BootShim/BootShim.bin
+BootShim/BootShim.elf
+__pycache__/
+
+# EDK2 base (separate git repo, pin: microsoft/mu_basecore release/202511 @ 399bca7848e019e034cca134c37b780bf3893bf4)
+mu_basecore/
