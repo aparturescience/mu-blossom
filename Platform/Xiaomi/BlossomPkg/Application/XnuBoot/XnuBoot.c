@@ -41,12 +41,10 @@ typedef struct { CHAR8 Name[17]; UINT64 VmAddr; UINT64 VmSize; UINT64 FileOff; U
 
 static PLAN_SEG  gSegs[MAX_PLAN_SEGS];
 static UINTN     gNumSegs = 0;
-static UINT64    gEntryPc = ENTRY_PC;
 static UINT64    gMinVm = MIN_VMADDR;
 static UINT64    gTotalSize = KERNEL_TOTAL_SIZE;
 static VOID     *gKernelBuf = NULL;
 static UINTN     gKernelSize = 0;
-static EFI_HANDLE gImageHandle = NULL;
 static VOID     *gAdtBuf = NULL;
 static UINTN     gAdtSize = 0;
 
@@ -254,7 +252,6 @@ BootXnuKernel (VOID)
   UINT64      PhysBase = PHYS_BASE;
   UINT64      MinVm = gMinVm;
   UINT8       *BootArgs;
-  UINTN       TotalSize;
 
   Print (L"\r\n=== BootXnuKernel ===\r\n");
   Print (L"  numsegs=%u minvm=%016lx totalsize=%08lx\r\n", (UINT32)gNumSegs, MinVm, gTotalSize);
@@ -333,14 +330,6 @@ BootXnuKernel (VOID)
   }
   for (;;) { }
   return EFI_SUCCESS;
-}
-STATIC BOOLEAN
-IsFatVolume (IN VOID *Buf, IN UINTN Size)
-{
-  if (Size < 90) return FALSE;
-  if (AsciiStrnCmp ((CHAR8 *)((UINT8 *)Buf + 54), "FAT", 3) == 0) return TRUE;
-  if (AsciiStrnCmp ((CHAR8 *)((UINT8 *)Buf + 82), "FAT32", 5) == 0) return TRUE;
-  return FALSE;
 }
 
 EFI_STATUS
