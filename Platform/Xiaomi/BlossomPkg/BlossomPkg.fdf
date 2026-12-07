@@ -138,6 +138,7 @@ READ_LOCK_STATUS   = TRUE
   # UEFI applications
   #
   INF Platform/Xiaomi/BlossomPkg/Application/BlossomMenu/BlossomMenu.inf
+  INF Platform/Xiaomi/BlossomPkg/Application/XnuBoot/XnuBoot.inf
   INF ShellPkg/Application/Shell/Shell.inf
 
   #

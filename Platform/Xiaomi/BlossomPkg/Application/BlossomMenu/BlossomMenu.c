@@ -1920,8 +1920,6 @@ LaunchXnuBoot (VOID)
   EFI_FIRMWARE_VOLUME2_PROTOCOL     *Fv;
   VOID                             *Buffer;
   UINTN                            Size;
-  EFI_FV_FILETYPE                  Type;
-  EFI_FV_FILE_ATTRIBUTES           Attr;
   UINT32                           Auth;
   EFI_HANDLE                       ImageHandle;
   UINTN                            ExitDataSize;
@@ -1939,7 +1937,7 @@ LaunchXnuBoot (VOID)
     Status = gBS->HandleProtocol (Handles[I], &gEfiFirmwareVolume2ProtocolGuid, (VOID **)&Fv);
     if (EFI_ERROR (Status)) continue;
     Buffer = NULL; Size = 0;
-    Status = Fv->ReadFile (Fv, &mXnuBootFileGuid, &Buffer, &Size, &Type, &Attr, &Auth);
+    Status = Fv->ReadSection (Fv, &mXnuBootFileGuid, EFI_SECTION_PE32, 0, &Buffer, &Size, &Auth);
     if (!EFI_ERROR (Status) && Buffer != NULL && Size != 0) break;
     if (Buffer != NULL) FreePool (Buffer);
     Buffer = NULL; Size = 0;
@@ -1948,6 +1946,11 @@ LaunchXnuBoot (VOID)
 
   if (Buffer == NULL || Size == 0) {
     Print (L"  XnuBoot.efi not found in any firmware volume.\r\n");
+    Print (L"\r\n  Press any button to return to the menu.\r\n");
+    {
+      EFI_INPUT_KEY  WaitKey;
+      ReadKey (0, &WaitKey);
+    }
     return;
   }
 
@@ -1956,14 +1959,27 @@ LaunchXnuBoot (VOID)
   FreePool (Buffer);
   if (EFI_ERROR (Status)) {
     Print (L"  LoadImage failed: %r\r\n", Status);
+    Print (L"\r\n  Press any button to return to the menu.\r\n");
+    {
+      EFI_INPUT_KEY  WaitKey;
+      ReadKey (0, &WaitKey);
+    }
     return;
   }
 
   Status = gBS->StartImage (ImageHandle, &ExitDataSize, &ExitData);
   if (EFI_ERROR (Status)) {
     Print (L"  StartImage failed: %r\r\n", Status);
+  } else {
+    Print (L"  XnuBoot returned: %r\r\n", Status);
   }
   if (ExitData != NULL) FreePool (ExitData);
+  
+  Print (L"\r\n  Press any button to return to the menu.\r\n");
+  {
+    EFI_INPUT_KEY  WaitKey;
+    ReadKey (0, &WaitKey);
+  }
 }
 
 EFI_STATUS

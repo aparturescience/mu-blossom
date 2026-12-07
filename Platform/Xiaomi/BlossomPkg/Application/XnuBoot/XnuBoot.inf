@@ -18,6 +18,7 @@
 [Packages]
   MdePkg/MdePkg.dec
   Platform/Xiaomi/BlossomPkg/BlossomPkg.dec
+  EmbeddedPkg/EmbeddedPkg.dec
 
 [LibraryClasses]
   UefiApplicationEntryPoint
@@ -28,11 +29,14 @@
   BaseMemoryLib
   MemoryAllocationLib
   FileHandleLib
+  ArmLib
 
 [Protocols]
   gEfiSimpleFileSystemProtocolGuid
   gEfiLoadedImageProtocolGuid
   gEfiSimpleTextOutProtocolGuid
+  gEfiBlockIoProtocolGuid
+  gEmbeddedMmcHostProtocolGuid
 
 [Guids]
   gEfiFileInfoGuid

@@ -315,7 +315,7 @@
   #
   Platform/Xiaomi/BlossomPkg/Application/BlossomMenu/BlossomMenu.inf
 
-  # XNU boot loader skeleton (parsing only; not in FV).
+  # XNU boot loader skeleton (parsing only).
   Platform/Xiaomi/BlossomPkg/Application/XnuBoot/XnuBoot.inf
   MdeModulePkg/Universal/PrintDxe/PrintDxe.inf
   MdeModulePkg/Universal/DevicePathDxe/DevicePathDxe.inf

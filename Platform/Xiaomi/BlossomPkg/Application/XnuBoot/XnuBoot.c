@@ -115,8 +115,13 @@ PrintMachO (
 
     if (Lc->Cmd == LC_SEGMENT_64 && Lc->CmdSize >= sizeof (SEGMENT_COMMAND_64)) {
       Seg = (SEGMENT_COMMAND_64 *)Lc;
-      Print (L"    seg %-16a  vm=%016lx  vmsz=%08lx  fileoff=%08lx  filesz=%08lx\r\n",
-             Seg->SegName, Seg->VmAddr, Seg->VmSize, Seg->FileOff, Seg->FileSize);
+      {
+        CHAR8  SegNameBuf[17];
+        CopyMem (SegNameBuf, Seg->SegName, 16);
+        SegNameBuf[16] = 0;
+        Print (L"    seg %-16a  vm=%016lx  vmsz=%08lx  fileoff=%08lx  filesz=%08lx\r\n",
+               SegNameBuf, Seg->VmAddr, Seg->VmSize, Seg->FileOff, Seg->FileSize);
+      }
     } else if (Lc->Cmd == LC_MAIN && Lc->CmdSize >= sizeof (ENTRY_POINT_COMMAND)) {
       Ep = (ENTRY_POINT_COMMAND *)Lc;
       Entry = Ep->EntryOff;
