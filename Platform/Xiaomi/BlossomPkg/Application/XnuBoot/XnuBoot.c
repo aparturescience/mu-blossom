@@ -18,7 +18,10 @@
 #define LC_UNIXTHREAD  0x00000005U
 #define LC_MAIN        0x80000028U
 
-#define RAM_SCAN_HI         0xC0000000U
+#define DRAM_BASE           0x40000000ULL   /* LK hands DDR over at 0x40000000 */
+#define DRAM_SIZE           0x80000000ULL   /* 2 GiB: this unit is a 2 GB Redmi 9A */
+#define DRAM_TOP            (DRAM_BASE + DRAM_SIZE)   /* 0xC0000000 */
+#define RAM_SCAN_HI         ((UINT32)DRAM_TOP)
 #define PAYLOAD_WINDOW_HI   0x55800000U
 #define MAX_PLAN_SEGS       20
 #define PHYS_BASE           0x44000000ULL
@@ -219,20 +222,42 @@ LoadAdtSidecar (IN EFI_FILE_PROTOCOL *Root, OUT VOID **Buf, OUT UINTN *Size)
   return EFI_SUCCESS;
 }
 
+/*
+  ADT properties are name[32], a little-endian UINT32 length, then the value,
+  so dram-size sits at name + 36 -- not name + 40.  Writing at +40 lands four
+  bytes into the following property (nvram-bank-size in the shipped ADT) and
+  corrupts that property name.
+
+  The value is forced to DRAM_SIZE.  On this board the ADT is the only place
+  the kernel learns how much physical memory it owns, so a 4 GiB value left
+  here makes it run past the top of DDR at 0xC0000000.
+*/
 STATIC VOID
 PatchAdtDramSize (VOID *Base, UINTN Size)
 {
-  UINTN i;
-  for (i = 0; i + 40 < Size; i++) {
-    if (AsciiStrnCmp ((CHAR8 *)((UINT8 *)Base + i), "dram-size", 9) == 0) {
-      if (i + 48 <= Size) {
-        UINT64 val = 0x80000000ULL;
-        CopyMem ((UINT8 *)Base + i + 40, &val, 8);
-      }
-      Print (L"  patched dram-size at offset %lu\r\n", (UINT64)i);
-      break;
+  UINT8   *p = (UINT8 *)Base;
+  UINTN   i;
+  UINT32  Len;
+
+  for (i = 0; i + 36 + 4 <= Size; i++) {
+    if (AsciiStrnCmp ((CHAR8 *)p + i, "dram-size", 10) != 0) continue;
+    Len = *(UINT32 *)(p + i + 32);
+    if (Len != 4 && Len != 8) {
+      Print (L"  dram-size length %u is not 4 or 8, not patching\r\n", Len);
+      return;
     }
+    if (i + 36 + Len > Size) return;
+    if (Len == 8) {
+      UINT64 val = DRAM_SIZE;
+      CopyMem (p + i + 36, &val, 8);
+    } else {
+      UINT32 val = (UINT32)DRAM_SIZE;
+      CopyMem (p + i + 36, &val, 4);
+    }
+    Print (L"  patched dram-size at %lu to %08lx\r\n", (UINT64)i, (UINT64)DRAM_SIZE);
+    return;
   }
+  Print (L"  no dram-size property found\r\n");
 }
 
 STATIC VOID
@@ -289,7 +314,7 @@ BootXnuKernel (VOID)
   {
     UINT64 adtPtr = ADT_PHYS;
     UINT64 adtLen = gAdtSize;
-    UINT64 memSize = 0x80000000ULL;
+    UINT64 memSize = DRAM_SIZE;
     UINT32 bootFlags = 0;
     CopyMem (BootArgs + 96, &adtPtr, 8);
     CopyMem (BootArgs + 104, &adtLen, 8);
