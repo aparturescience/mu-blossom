@@ -8,3 +8,7 @@ __pycache__/
 
 # EDK2 base (separate git repo, pin: microsoft/mu_basecore release/202511 @ 399bca7848e019e034cca134c37b780bf3893bf4)
 mu_basecore/
+
+# XNU test payloads (121 MB): not in git. Build or get them yourself, see docs/BUILD.md.
+blobs/payload/
+blobs/payload_fat
