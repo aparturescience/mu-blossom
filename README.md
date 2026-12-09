@@ -1,112 +1,91 @@
-# mu-blossom
+# blossom-uefi
 
-Project Mu (arm-tiano, `release/202511`) UEFI firmware for the Xiaomi Redmi 9A
-(`blossom`, MediaTek MT6765 / Helio G25).
+Project Mu UEFI firmware for the Xiaomi Redmi 9A and Redmi 9C family
+(`blossom` / `dandelion`, MediaTek MT6765 / Helio G25).
 
-The memory map, framebuffer setup and device quirks come from
-[ajejdsn/edk2-blossom](https://github.com/ajejdsn/edk2-blossom), which is the
-known-working port for this device. This tree rebuilds that platform on top of
-`mu_basecore` and fixes what broke in the move.
+This is a working bring-up: the firmware boots from a `boot.img`, shows a
+framebuffer console, runs a menu with the phone buttons, reads the eMMC and
+produces ACPI tables. It does not have USB, touch or a working OS boot yet.
 
-Nothing is flashed to the phone. `BootShim` runs as the "kernel" of a
-`boot.img`, copies the firmware volume to `0x50000000` and jumps into it.
+Nothing is written to the phone flash. `BootShim` runs as the "kernel" of a
+`boot.img`, copies the firmware to `0x50000000` and jumps into it. Start it with
+`fastboot boot boot-uefi.img`.
 
-## Device configuration
+## State
+
+Owned device, reported by the owner after `fastboot boot`:
+
+* the firmware starts and draws the menu on the panel
+* the power key and both volume keys drive the menu
+* every check in the built-in *Self Test* passes
+
+Not working yet: USB (host and device), touchscreen, SMBIOS, more than one
+CPU core, and booting an OS from the eMMC. See [docs/STATUS.md](docs/STATUS.md).
+
+## Hardware
 
 | Item | Value |
 | --- | --- |
-| DDR | 2 GiB at `0x40000000` |
-| Firmware volume | `0x50000000`, 16 MiB window |
+| SoC | MediaTek MT6765 (Helio G25), 8 cores, Cortex-A53 |
+| RAM | 2 GiB DDR at `0x40000000` |
+| Firmware volume | `0x50000000`, 2 MiB |
 | Framebuffer | `0x7EC50000`, 720x1600, 32 bpp, stride 2944 (BGRA) |
-| Console | framebuffer by default, `./build.sh uart` for `0x11002000` |
+| Console | framebuffer by default, UART `0x11002000` with `BLOSSOM_CONSOLE_UART=1` |
 | Interrupt controller | GICv3, distributor `0x0C000000`, redistributor `0x0C100000` |
 | Arch timer PPIs | 13 / 14 / 11 / 10 |
-| Watchdog | disabled in PrePi (`0x10007000`) |
-| Cores | UEFI runs on one core (`PcdCoreCount = 1`) |
+| Watchdog | `0x10007000`, disabled in PrePi |
+| Cores used | one (`PcdCoreCount = 1`) |
+| eMMC | MSDC0 at `0x11230000`, read-only PIO |
 
 ## Layout
 
 ```
-Platform/Xiaomi/BlossomPkg    platform: PrePi, BDS, panel/FB console, ACPI, logo
-Silicon/MediaTek/MT6765Pkg    SoC: memory map, UART, MP core, DXE glue, PSCI reset
-BootShim                      copies the FV to 0x50000000 and jumps
-blobs                         dtb + empty initramfs for the boot image
+Platform/Xiaomi/BlossomPkg    platform: PrePi, BDS, menu, panel console, keys, ACPI, logo
+Silicon/MediaTek/MT6765Pkg    SoC: memory map, UART, reset, MSDC0, PCDs
+BootShim                      copies the firmware volume to 0x50000000 and jumps
+blobs                         dtb and initramfs for the boot image
 scripts                       env.sh, mkbootimg_v2.py
-mu_basecore                   submodule, Project Mu release/202511
 ```
 
-`mu_silicon_arm_tiano` no longer exists as a separate repo: ARM packages live in
-`mu_basecore` on this branch, so the DSC pulls `ArmPkg`, `ArmPlatformPkg` and
-`EmbeddedPkg` from there.
+The firmware core is `microsoft/mu_basecore` at `release/202511`
+(`399bca7`). `firstrun.sh` clones it, it is not committed here.
 
-## Building
+This tree is **not** a fork of [Project-Silicium/Mu-Silicium](https://github.com/Project-Silicium/Mu-Silicium).
+It builds on the same Microsoft Project Mu base core, but the platform and the
+silicon package are written for this device. See
+[docs/MU-SILICIUM.md](docs/MU-SILICIUM.md) for the details and for what a port
+into Mu-Silicium would take.
 
-Host packages: `gcc-aarch64-none-elf` (Arm GNU 13.3 works), `iasl`, `python3`,
-`uuid-dev`, plus `m4`, `bison`, `flex`, `git`, `make`.
+## Build
+
+Host needs a native compiler, `gcc-aarch64-linux-gnu`, `iasl`, `python3` and
+`uuid-dev`.
 
 ```sh
-git submodule update --init --recursive
-./firstrun.sh            # seeds workspace/Conf and builds BaseTools
-./build.sh               # framebuffer console
-./build.sh uart          # UART console on 0x11002000
+./firstrun.sh          # once: clone mu_basecore at the pin, build BaseTools
+./build.sh             # DEBUG, panel console
 BUILD_TARGET=RELEASE ./build.sh
 ```
 
-`scripts/env.sh` must stay `set +u` friendly: Mu ships no `edksetup.sh`, only
-`BaseTools/BuildEnv`.
+Output: `workspace/Build/Blossom/DEBUG_GCC5/FV/BLOSSOM_UEFI.fd` (2 MiB, padded).
 
-Outputs:
+Full steps, the boot image packer and the packing parameters are in
+[docs/BUILD.md](docs/BUILD.md).
 
-* `workspace/Build/Blossom/<TARGET>_GCC5/FV/BLOSSOM_UEFI.fd` (padded to 16 MiB)
-* `workspace/UEFI.gz` — `BootShim.bin` + FD, gzipped
-* `boot-uefi.img` — header v2 boot image (kernel = `UEFI.gz`, dtb from `blobs/`)
+## Documentation
 
-`mkbootimg` is used when it is on `PATH`; otherwise `scripts/mkbootimg_v2.py`
-writes the same header (checked by round-tripping through AOSP `unpackbootimg`).
+* [docs/BUILD.md](docs/BUILD.md) - build and pack the boot image
+* [docs/STATUS.md](docs/STATUS.md) - what works, what does not, how it was checked
+* [docs/ROADMAP.md](docs/ROADMAP.md) - suggested fixes and features, with where to start
+* [docs/MU-SILICIUM.md](docs/MU-SILICIUM.md) - which Mu this is, and the Mu-Silicium port
 
-```sh
-fastboot boot boot-uefi.img     # RAM-boot only, does not touch the phone's flash
-```
+## Credits
 
-## What changed from the fork, and why
+* [ajejdsn/edk2-blossom](https://github.com/ajejdsn/edk2-blossom) - the first
+  MT6765 port for this device. The memory map, panel setup and device quirks
+  come from there.
+* [microsoft/mu_basecore](https://github.com/microsoft/mu_basecore) - Project Mu.
+* `lk-mt6765` (littlekernel copy of the stock boot loader) - used as the
+  reference for the SoC registers.
 
-1. **Boot image was truncated.** `edk2-blossom` declares a 16 MiB firmware
-   device (`PcdFdSize 0x01000000`, FDF region `0x01000000`) but builds BootShim
-   with `UEFI_SIZE=0x00200000`, so only the first 2 MiB of the FD was ever
-   copied to `0x50000000`. Here the FD is padded to the declared size (0xFF,
-   matching erase polarity) and BootShim copies the full 16 MiB.
-2. **The GIC driver must match the SoC.** The device tree reports
-   `arm,gic-v3` with the distributor at `0x0C000000` and the redistributor
-   window at `0x0C100000`. A GICv2-only driver initialises a controller that
-   does not exist here, which is how you get a firmware with no timer
-   interrupts. The version-detecting `ArmGicDxe` is used, and the CPU interface
-   base is back to `0x0C100000` (the value the original MT6765 port used) for a
-   GICv2 fallback.
-3. **SMBIOS tables no longer match the structures.** `SmbiosPlatformDxe.c` is
-   built from positional initializers written against the 2023 SMBIOS
-   structures; under Mu's `MdePkg` the fields moved and the compiler rejects
-   the bitfield values (`unsigned char:1` overflow). Rather than emit garbage
-   tables, the driver is left out of the DSC/FDF until it is rewritten with
-   designated initializers.
-4. **Mu API moves.** `ArmMmuLib.h` lives in `UefiCpuPkg`; `AsmMacroIoLibV8.h`
-   became `AsmMacroLib.h`; `Chipset/AArch64.h` became `AArch64.h`;
-   `ArmInvalidateDataCache` no longer exists (PrePi already disables caches and
-   MMU, so the call was dropped); `PlatformBootManagerLib` gained the
-   `PlatformBootManagerBdsEntry` / `ProcessBootCompletion` / `PriorityBoot` /
-   `Deadloop` / `OnDemandConInConnect` hooks, implemented as no-ops here.
-5. **Mu requires a reset library.** `MtkHwResetSystemLib` implements
-   `HwResetSystemLib` with PSCI `SYSTEM_OFF`/`SYSTEM_RESET` over SMC.
-6. **Console drivers.** The vendored 2023 `ConSplitterDxe`/`GraphicsConsoleDxe`
-   differ from `MdeModulePkg` only by UGA support, so the Mu versions are used.
-7. **Debris not carried over.** The fork has two committed build logs named
-   `24` and `4`, and its BootShim paints the first frames green and spins for
-   0.5 s before jumping — useful bring-up aids, not firmware.
-
-## Known limitations
-
-* SMBIOS is not produced (see above).
-* Only the boot core is started; the MADT describes that one core.
-* `boot-uefi.img` was built and unpacked/verified here, but **nothing has been
-  run on a phone from this tree**. Treat the first `fastboot boot` as a test.
-* The framebuffer console assumes the 720x1600 panel and stride 2944; a
-  different panel variant needs its own PCDs.
+License: BSD-2-Clause-Patent, as Project Mu.
