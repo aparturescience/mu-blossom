@@ -1,0 +1,37 @@
+#
+# USB2 PHY power-on for the MediaTek MT6765.
+#
+# Ported from lk/platform/mt6765/mt_musb/mt_musbphy.c. The driver powers the
+# PHY and prints the revision field. It programs no controller and installs no
+# protocol, so it is not in blossomPkg.fdf yet.
+#
+# SPDX-License-Identifier: BSD-2-Clause-Patent
+#
+
+[Defines]
+  INF_VERSION                    = 0x0001001a
+  BASE_NAME                      = MtUsbPhyDxe
+  FILE_GUID                      = 8d4f6c21-7a3b-4e52-9f14-2b6c8a0d5e73
+  MODULE_TYPE                    = DXE_DRIVER
+  VERSION_STRING                 = 1.0
+  ENTRY_POINT                    = MtUsbPhyEntryPoint
+
+[Sources.common]
+  MtUsbPhyDxe.c
+
+[Packages]
+  MdePkg/MdePkg.dec
+  Silicon/MediaTek/MT6765Pkg/MT6765Pkg.dec
+
+[LibraryClasses]
+  DebugLib
+  IoLib
+  PcdLib
+  TimerLib
+  UefiDriverEntryPoint
+
+[Pcd]
+  gMT6765PkgTokenSpaceGuid.PcdUsbPhyBase
+
+[Depex]
+  TRUE

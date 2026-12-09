@@ -35,9 +35,10 @@ BootShim/  Common/  Features/  Mu_Basecore/  Platforms/<Vendor>/<device>Pkg
 Resources/ Silicon/ Silicium-ACPI/ build_uefi.sh  setup_env.sh
 ```
 
-This tree has none of `Common/`, `Features/`, `Silicium-ACPI/`, `Resources/`,
-`build_uefi.sh`, and it uses `Platform/` (singular) with our own platform
-library. There is no Silicium code in the build.
+This tree has none of `Common/`, `Features/`, `Silicium-ACPI/`, `Resources/`
+or `build_uefi.sh`, and there is no Silicium code in the build. It now uses the
+same `Platforms/<Vendor>/<device>Pkg` and `Silicon/<Vendor>/<SoCPkg>` layout,
+see [PORTING.md](PORTING.md).
 
 Mu-Silicium does support MediaTek: `Silicon/MediaTek/` holds `MT6735Pkg`,
 `MT6768Pkg`, `MT6789Pkg` and `MediaTekPkg`. There is no `MT6765Pkg`, so this
@@ -59,7 +60,7 @@ Add the work as a fork or a pull request:
 
 ```
 Silicon/MediaTek/MT6765Pkg/          (move from Silicon/MediaTek/MT6765Pkg)
-Platforms/Xiaomi/blossomPkg/         (move from Platform/Xiaomi/BlossomPkg)
+Platforms/Xiaomi/blossomPkg/         (move from Platforms/Xiaomi/blossomPkg)
 ```
 
 and switch the build to `build_uefi.sh` + `Mu_Basecore` at the pin Mu-Silicium

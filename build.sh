@@ -24,5 +24,5 @@ else
 fi
 
 build -a AARCH64 -t GCC5 -b "$BUILD_TARGET" \
-  -p Platform/Xiaomi/BlossomPkg/BlossomPkg.dsc \
+  -p Platforms/Xiaomi/blossomPkg/blossomPkg.dsc \
   $EXTRA ${EXTRA_BUILD_ARGS:-}

@@ -22,8 +22,9 @@ registers, and `lk/platform/mt6765/mt_musb/mt_musbphy.c` for the PHY.
 
 Work:
 
-1. port the IPPC/PHY sequence from `mt_ssusb.c` as a `Silicon/MediaTek/MT6765Pkg/Drivers/UsbInitDxe`,
-   register the two register windows in the memory map
+1. the PHY power-on is done in `Silicon/MediaTek/MT6765Pkg/Drivers/MtUsbPhyDxe`
+   (built, not in the FDF, not tested). Next: the IPPC/QMU controller init from
+   `mt_ssusb.c`, and the two register windows in the memory map
 2. add `MdeModulePkg/Bus/Pci/XhciDxe` or the MUSB host driver, depending on
    which controller mode the port exposes
 3. confirm with `UsbKbDxe` in the Self Test: the menu should list the keyboard
@@ -61,7 +62,7 @@ will not boot without it.
 `SmbiosPlatformDxe.c` is in the tree but not in the FDF. It uses positional
 initializers that do not match the current structures in Mu's `MdePkg`. Rewrite
 it with designated initializers, keep the out-of-band field order from
-`Smbios.h`, then add the INF back to the `BlossomPkg.fdf` and run
+`Smbios.h`, then add the INF back to the `blossomPkg.fdf` and run
 `dmidecode` from a Linux live image to check the result.
 
 Risk: low. No hardware registers involved.

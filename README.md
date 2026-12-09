@@ -40,8 +40,8 @@ CPU core, and booting an OS from the eMMC. See [docs/STATUS.md](docs/STATUS.md).
 ## Layout
 
 ```
-Platform/Xiaomi/BlossomPkg    platform: PrePi, BDS, menu, panel console, keys, ACPI, logo
-Silicon/MediaTek/MT6765Pkg    SoC: memory map, UART, reset, MSDC0, PCDs
+Platforms/Xiaomi/blossomPkg    platform: PrePi, BDS, menu, panel console, keys, ACPI, logo
+Silicon/MediaTek/MT6765Pkg    SoC: memory map, UART, reset, MSDC0, USB PHY, PCDs
 BootShim                      copies the firmware volume to 0x50000000 and jumps
 blobs                         dtb and initramfs for the boot image
 scripts                       env.sh, mkbootimg_v2.py
@@ -53,8 +53,8 @@ The firmware core is `microsoft/mu_basecore` at `release/202511`
 This tree is **not** a fork of [Project-Silicium/Mu-Silicium](https://github.com/Project-Silicium/Mu-Silicium).
 It builds on the same Microsoft Project Mu base core, but the platform and the
 silicon package are written for this device. See
-[docs/MU-SILICIUM.md](docs/MU-SILICIUM.md) for the details and for what a port
-into Mu-Silicium would take.
+[docs/MU-SILICIUM.md](docs/MU-SILICIUM.md) for the details, and
+[docs/PORTING.md](docs/PORTING.md) for the move to the Mu-Silicium layout.
 
 ## Build
 

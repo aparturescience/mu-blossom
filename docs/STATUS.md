@@ -29,7 +29,7 @@ root PCI SSDT.
 
 | Item | State |
 | --- | --- |
-| USB host (keyboard, stick, hub) | no controller driver. `UsbBusDxe`, `UsbKbDxe`, `UsbMouseDxe` and `UsbMassStorageDxe` are in the FDF, but nothing brings up the MT6765 USB controller, so nothing enumerates. |
+| USB host (keyboard, stick, hub) | no controller driver. `UsbBusDxe`, `UsbKbDxe`, `UsbMouseDxe` and `UsbMassStorageDxe` are in the FDF, but nothing brings up the MT6765 USB controller, so nothing enumerates. `MtUsbPhyDxe` powers the PHY only; it is not in the FDF and was never run on a phone. |
 | USB device mode (fastboot over USB) | `FastbootTransportUsbDxe` is in the FDF without a USB device driver below it. |
 | Touchscreen | no I2C driver and no touch driver. The panel's touch node is `mediatek,touch` in the stock DTB; the chip, bus and GPIOs are not wired into the firmware. |
 | SMBIOS | the 2023 `SmbiosPlatformDxe` used positional initializers that no longer match Mu's structures. It is left out of the FDF instead of producing broken tables. |

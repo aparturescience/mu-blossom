@@ -46,7 +46,7 @@ Equivalent:
 export CROSS_PREFIX=aarch64-linux-gnu-
 export BUILD_TARGET=DEBUG
 source scripts/env.sh
-build -a AARCH64 -t GCC5 -b "$BUILD_TARGET" -p Platform/Xiaomi/BlossomPkg/BlossomPkg.dsc
+build -a AARCH64 -t GCC5 -b "$BUILD_TARGET" -p Platforms/Xiaomi/blossomPkg/blossomPkg.dsc
 ```
 
 Useful switches:

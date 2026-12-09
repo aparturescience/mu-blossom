@@ -28,3 +28,12 @@
   # default; the platform DSC sets the address/size that matches its DDR layout.
   gMT6765PkgTokenSpaceGuid.PcdUefiMemPoolBase|0|UINT64|0x00000a106
   gMT6765PkgTokenSpaceGuid.PcdUefiMemPoolSize|0|UINT32|0x00000a107
+
+  # USB20 controller and its two register windows. Values come from the stock
+  # device tree: usb0@11200000 (reg 0x11200000 and 0x11CC0000) and
+  # usb_sif@11210000. The PHY block that mt_musbphy.c drives is the second
+  # window plus 0x800, which is what the stock boot loader uses.
+  gMT6765PkgTokenSpaceGuid.PcdUsbCtrlBase|0x11200000|UINT64|0x00000a108
+  gMT6765PkgTokenSpaceGuid.PcdUsbSifBase|0x11210000|UINT64|0x00000a109
+  gMT6765PkgTokenSpaceGuid.PcdUsbPhyBase|0x11CC0800|UINT64|0x00000a10a
+
