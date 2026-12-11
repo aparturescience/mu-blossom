@@ -3,6 +3,9 @@
 Project Mu UEFI firmware for the Xiaomi Redmi 9A and Redmi 9C family
 (`blossom` / `dandelion`, MediaTek MT6765 / Helio G25).
 
+> **RAM:** This UEFI assumes a Redmi 9A with 2 GB of RAM. It has not been
+> tested on other RAM configurations.
+
 This is a working bring-up: the firmware boots from a `boot.img`, shows a
 framebuffer console, runs a menu with the phone buttons, reads the eMMC and
 produces ACPI tables. It does not have USB, touch or a working OS boot yet.
